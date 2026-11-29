@@ -7,6 +7,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
 
   ollama:
     image: ollama/ollama
@@ -17,3 +19,4 @@ services:
 
 volumes:
   ollama_data:
+  rabbitmq_data:
