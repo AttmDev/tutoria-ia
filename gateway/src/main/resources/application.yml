@@ -8,3 +8,7 @@ spring:
     port: 5672
     username: guest
     password: guest
+app:
+  jwt:
+    secret: "troque-esta-chave-por-uma-com-pelo-menos-32-caracteres!"
+    expiracao-minutos: 120

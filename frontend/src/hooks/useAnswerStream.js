@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { API_URL } from "../utils/constants";
 
-export function useAnswerStream(onResposta) {
+export function useAnswerStream(token, onResposta) {
   const [conectado, setConectado] = useState(false);
 
   // guarda o callback mais recente sem reabrir a conexão a cada render
@@ -12,14 +12,17 @@ export function useAnswerStream(onResposta) {
   }, [onResposta]);
 
   useEffect(() => {
+    if (!token) return;
     const controller = new AbortController();
 
     fetchEventSource(`${API_URL}/api/stream`, {
       signal: controller.signal,
-      openWhenHidden: true, // não fecha o stream quando a aba perde o foco
+      headers: { Authorization: `Bearer ${token}` },
+      openWhenHidden: true,
       onopen: async (res) => {
-        if (!res.ok)
+        if (!res.ok) {
           throw new Error(`Falha ao abrir stream (HTTP ${res.status})`);
+        }
       },
       onmessage: (ev) => {
         if (ev.event === "conectado") {
@@ -32,12 +35,11 @@ export function useAnswerStream(onResposta) {
       onerror: (err) => {
         setConectado(false);
         console.warn("Erro no stream, tentando reconectar...", err);
-        // retornar sem lançar faz a biblioteca reconectar sozinha
       },
     });
 
     return () => controller.abort();
-  }, []);
+  }, [token]);
 
   return { conectado };
 }
